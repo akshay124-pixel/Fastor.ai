@@ -1,0 +1,44 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum LeadStatus {
+  UNCLAIMED
+  CLAIMED
+}
+
+model Employee {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  leads Lead[]
+
+  @@map("employees")
+}
+
+model Lead {
+  id             Int        @id @default(autoincrement())
+  name           String
+  email          String
+  courseInterest String
+  status         LeadStatus @default(UNCLAIMED)
+  claimedById    Int?
+  claimedAt      DateTime?
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+
+  claimedBy Employee? @relation(fields: [claimedById], references: [id])
+
+  @@index([status])
+  @@index([claimedById])
+  @@map("leads")
+}
